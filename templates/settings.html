@@ -178,6 +178,7 @@
       <div class="card-body app-card-content card-content-live view-type-data settings-card-content d-flex flex-column gap-3">
         <div class="text-secondary small">Module configuration and device controls.</div>
         <div class="settings-entry"><label>Connected Devices</label><span class="status-value" data-module-connected-count>{{ module_payload.get('connected_device_count', module_payload.get('connected_sensor_count', 0)) }}</span></div>
+        <div class="settings-entry"><label>Connected Sensors</label><span class="status-value" data-module-sensor-count>{{ module_payload.get('connected_sensor_count', 0) }} / {{ module_payload.get('sensor_count', 0) }}</span></div>
         <div class="settings-entry"><label>Status</label><strong class="status-value" data-module-connection><i class="fa-solid fa-circle-xmark status-disconnected" data-module-connection-icon></i><span data-module-connection-label>{{ module_payload.connection_status }}</span></strong></div>
         <div class="settings-entry"><label>Type</label><span class="status-value">{{ module_payload.definitions.get('sensor-title', module_name|title) }}</span></div>
       </div>

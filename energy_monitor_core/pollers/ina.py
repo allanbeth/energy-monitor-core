@@ -545,6 +545,8 @@ class ModulePoller(BaseModulePoller):
 
             measurement = {"connected": False, "status": "disconnected", "status_detail": "device-unavailable"}
             connected = bool(pi and getattr(pi, "connected", False))
+            # Captured before any client reset, which stops the pigpio session.
+            device_connected = connected
             if connected:
                 measurement = self._read_measurements(pi, sensor, module_config)
                 connected = bool(measurement.get("connected", False))
@@ -579,7 +581,7 @@ class ModulePoller(BaseModulePoller):
                 "variant": sensor.get("variant"),
                 "max_power": sensor.get("max_power"),
                 "rating": sensor.get("rating"),
-                "device_connected": bool(pi and getattr(pi, "connected", False)),
+                "device_connected": device_connected,
                 "connected": connected,
                 "status": "connected" if connected else "disconnected",
                 "status_detail": measurement.get("status_detail", ""),

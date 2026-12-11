@@ -461,7 +461,7 @@ class ModuleRuntimeManager:
         return rows if isinstance(rows, list) else []
 
     def get_module_sensor_type_summary(self, module_name: str) -> dict[str, dict[str, Any]]:
-        snapshot = self.get_module_snapshot(module_name)
+        snapshot = self.get_module_snapshot_cached(module_name)
         summary = snapshot.get("sensor_type_summary", {}) if isinstance(snapshot, dict) else {}
         return summary if isinstance(summary, dict) else {}
 

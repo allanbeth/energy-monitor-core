@@ -243,6 +243,11 @@
       if (deviceConnected && moduleKey === "victron") {
         return { state: "connected", label: "Connected" };
       }
+      if (moduleKey === "ina") {
+        return deviceConnected
+          ? { state: "partial", label: "Device Online - Sensor Not Responding" }
+          : { state: "disconnected", label: "Device Offline" };
+      }
       return { state: "disconnected", label: "Disconnected" };
     }
 
@@ -915,6 +920,10 @@
         const displayCount = Number(snapshot.device_count || 0) > 0 ? connectedDevices : connectedSensors;
         node.querySelector("[data-module-connected-count]").textContent = String(displayCount);
       }
+      const sensorCountNode = node.querySelector("[data-module-sensor-count]");
+      if (snapshot && sensorCountNode) {
+        sensorCountNode.textContent = `${Number(snapshot.connected_sensor_count || 0)} / ${Number(snapshot.sensor_count || 0)}`;
+      }
       const statusLabel = node.querySelector("[data-module-connection]");
       const statusIcon = node.querySelector("[data-module-connection-icon]");
       if (statusLabel && snapshot) {
@@ -922,7 +931,10 @@
         const connectedCount = hasDeviceStats ? Number(snapshot.connected_device_count || 0) : Number(snapshot.connected_sensor_count || 0);
         const totalCount = hasDeviceStats ? Number(snapshot.device_count || 0) : Number(snapshot.sensor_count || 0);
         const pairedCount = Number(snapshot.paired_device_count || 0);
-        const moduleState = hasDeviceStats
+        const backendState = String(snapshot.status || "").toLowerCase();
+        const moduleState = moduleName === "ina" && ["connected", "partial", "disconnected"].includes(backendState)
+          ? backendState
+          : hasDeviceStats
           ? (connectedCount <= 0 ? (pairedCount > 0 && moduleName === "victron" ? "partial" : "disconnected") : (connectedCount < totalCount ? "partial" : "connected"))
           : (connectedCount <= 0 ? "disconnected" : "connected");
         const statusText = moduleState === "connected" ? "Connected" : (moduleName === "victron" && pairedCount > 0 && connectedCount <= 0 ? "Paired" : (moduleState === "partial" ? "Partial" : "Disconnected"));

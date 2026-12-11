@@ -325,6 +325,8 @@ class SensorDataStore:
                 "connected": bool(cached_device.get("connected", False)),
                 "paired": bool(cached_device.get("paired", False)) or bool(device.get("paired")),
                 "connection_session": str(cached_device.get("connection_session") or "").strip(),
+                "sensor_count": 0,
+                "connected_sensor_count": 0,
             }
 
         for row in sensor_rows:
@@ -342,7 +344,12 @@ class SensorDataStore:
                     "connected": False,
                     "paired": False,
                     "connection_session": "",
+                    "sensor_count": 0,
+                    "connected_sensor_count": 0,
                 }
+            device_status_summary[device_key]["sensor_count"] += 1
+            if row.get("connected"):
+                device_status_summary[device_key]["connected_sensor_count"] += 1
             if device_connected:
                 device_status_summary[device_key]["connected"] = True
             if bool(raw.get("paired", row.get("paired", False))) or bool(cached_device.get("paired", False)):
@@ -351,11 +358,26 @@ class SensorDataStore:
             if raw_session:
                 device_status_summary[device_key]["connection_session"] = raw_session
 
+        # Device connectivity is tracked separately from per-sensor connectivity.
+        for row in sensor_rows:
+            device_key = str(row.get("device_id") if row.get("device_id") is not None else "").strip()
+            device_entry = device_status_summary.get(device_key)
+            if device_entry is not None:
+                row["device_connected"] = bool(device_entry.get("connected"))
+                row["device_name"] = device_entry.get("name")
+
         device_count = len(device_status_summary)
         connected_device_count = sum(1 for item in device_status_summary.values() if item.get("connected"))
         paired_device_count = sum(1 for item in device_status_summary.values() if item.get("paired"))
         if device_count > 0:
-            if connected_device_count == device_count:
+            if module_key == "ina":
+                if connected_device_count == 0:
+                    module_status = "disconnected"
+                elif connected_device_count < device_count or connected_sensor_count < len(sensor_rows):
+                    module_status = "partial"
+                else:
+                    module_status = "connected"
+            elif connected_device_count == device_count:
                 module_status = "connected"
             elif connected_device_count > 0:
                 module_status = "partial"
