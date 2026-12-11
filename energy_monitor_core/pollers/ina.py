@@ -5,10 +5,15 @@ from typing import Any
 
 from .base import BaseModulePoller
 
-try:
-    import pigpio
-except Exception:  # pragma: no cover - optional runtime dependency
-    pigpio = None
+import importlib
+
+
+def _load_pigpio() -> Any:
+    # Imported lazily: the dependency installer may install pigpio after this module is loaded.
+    try:
+        return importlib.import_module("pigpio")
+    except Exception:  # pragma: no cover - optional runtime dependency
+        return None
 
 
 DEFAULT_CALIBRATION = 4191
@@ -438,6 +443,7 @@ class ModulePoller(BaseModulePoller):
         return {str(device.get("id")): device for device in devices if isinstance(device, dict) and device.get("id") is not None}
 
     def _connect(self, device: dict[str, Any]) -> Any:
+        pigpio = _load_pigpio()
         if pigpio is None:
             return None
 
